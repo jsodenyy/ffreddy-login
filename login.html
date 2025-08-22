@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login con Google Sheets</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    h1 {
+      color: white;
+      margin-bottom: 40px;
+      font-weight: 300;
+      font-size: 2.5em;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      letter-spacing: -1px;
+    }
+    
+    .container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    .box { 
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 40px 35px;
+      width: 350px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .box h3 {
+      color: #333;
+      margin-bottom: 25px;
+      font-weight: 500;
+      font-size: 1.4em;
+      text-align: center;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+    
+    input { 
+      margin: 12px 0;
+      padding: 15px 20px;
+      width: 100%;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #f8f9fa;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    
+    input:focus {
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    input::placeholder {
+      color: #6c757d;
+      font-weight: 400;
+    }
+    
+    button { 
+      padding: 15px;
+      margin-top: 20px;
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .toggle-text {
+      margin-top: 20px;
+      text-align: center;
+      color: #6c757d;
+      font-size: 14px;
+    }
+    
+    .toggle-text a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    
+    .toggle-text a:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+    
+    #mensaje {
+      margin-top: 30px;
+      padding: 15px 25px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      color: #333;
+      font-weight: 500;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      max-width: 500px;
+      text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        gap: 20px;
+      }
+      
+      .box {
+        width: 100%;
+        max-width: 400px;
+      }
+      
+      h1 {
+        font-size: 2em;
+        margin-bottom: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🚀 Login con Google Sheets</h1>
+  <div class="container">
+    <div class="box">
+      <!-- Formulario de Login (visible por defecto) -->
+      <div id="loginForm">
+        <h3>Login</h3>
+        <input type="email" id="logCorreo" placeholder="Correo"><br>
+        <input type="password" id="logPass" placeholder="Contraseña"><br>
+        <button onclick="login()">Iniciar Sesión</button>
+        <p class="toggle-text">¿No tienes cuenta? <a href="#" onclick="mostrarRegistro()">Regístrate aquí</a></p>
+      </div>
+      
+      <!-- Formulario de Registro (oculto inicialmente) -->
+      <div id="registroForm" style="display: none;">
+        <h3>Registro</h3>
+        <input type="text" id="regNombre" placeholder="Nombre"><br>
+        <input type="email" id="regCorreo" placeholder="Correo"><br>
+        <input type="password" id="regPass" placeholder="Contraseña"><br>
+        <button onclick="registrar()">Registrarse</button>
+        <p class="toggle-text">¿Ya tienes cuenta? <a href="#" onclick="mostrarLogin()">Inicia sesión aquí</a></p>
+      </div>
+    </div>
+  </div>
+  <p id="mensaje"></p>
+  <script>
+    const URL = "https://script.google.com/macros/s/AKfycbzELqBgklaQiKSZ4oDnfl4bv9-dTkq2FtS0O7EUDnbuaDbFRkLWEdi6iuxA_x7HKg067A/exec"; // <-- pega aquí la URL de Apps Script
+    
+    function mostrarRegistro() {
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("registroForm").style.display = "block";
+    }
+    
+    function mostrarLogin() {
+      document.getElementById("registroForm").style.display = "none";
+      document.getElementById("loginForm").style.display = "block";
+    }
+    
+    function registrar() {
+      fetch(URL, {
+        method: "POST",
+        body: JSON.stringify({
+          tipo: "registro",
+          nombre: document.getElementById("regNombre").value,
+          correo: document.getElementById("regCorreo").value,
+          contrasena: document.getElementById("regPass").value
+        })
+      })
+      .then(res => res.text())
+      .then(txt => document.getElementById("mensaje").innerText = txt);
+    }
+    
+    function login() {
+      fetch(URL, {
+        method: "POST",
+        body: JSON.stringify({
+          tipo: "login",
+          correo: document.getElementById("logCorreo").value,
+          contrasena: document.getElementById("logPass").value
+        })
+      })
+      .then(res => res.text())
+      .then(txt => document.getElementById("mensaje").innerText = txt);
+    }
+  </script>
+</body>
+</html>
